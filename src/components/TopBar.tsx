@@ -32,7 +32,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Zone 1: Single-line Brand wordmark */}
         <div className="flex items-center gap-3 shrink-0">
           <span className="font-display text-base font-bold tracking-tight text-white whitespace-nowrap sm:text-lg">
-            Misi Integritas STEM
+            Misi : Amanah dan Jujur
           </span>
         </div>
 
