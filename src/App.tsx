@@ -15,7 +15,7 @@ import {
 } from './types/mpi';
 import { soundEngine } from './utils/audio';
 
-const STORAGE_KEY = 'mpi_integritas_pai9_v1';
+const STORAGE_KEY = 'mpi_integritas_pai8_v1';
 
 const createInitialProgress = (): StudentProgress => ({
   studentName: '',
@@ -464,7 +464,7 @@ export default function App() {
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-700 border-t-amber-400" />
           <h2 className="mt-4 font-display text-xl font-bold text-white">Menyiapkan Dunia 3D Misi Integritas</h2>
           <p className="mt-1 text-xs text-slate-400">
-            PAI & Budi Pekerti Kelas IX SMP · Amanah dalam Tindakan, Jujur dalam Perkataan
+            PAI & Budi Pekerti Kelas VIII SMP · Amanah dalam Tindakan, Jujur dalam Perkataan
           </p>
         </div>
       )}

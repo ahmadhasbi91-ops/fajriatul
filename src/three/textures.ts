@@ -111,7 +111,7 @@ export function createProceduralTextures(maxAniso: number): ProceduralTextures {
   bCtx.fillStyle = '#fef3c7';
   bCtx.font = 'bold 42px sans-serif';
   bCtx.textAlign = 'center';
-  bCtx.fillText('MISI INTEGRITAS · PAI KELAS IX', 512, 110);
+  bCtx.fillText('MISI INTEGRITAS · PAI KELAS VIII', 512, 110);
   bCtx.strokeStyle = '#fbbf24';
   bCtx.lineWidth = 3;
   bCtx.beginPath();

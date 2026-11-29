@@ -14,11 +14,11 @@ export const MPI_IDENTITY = {
   subtitle: 'Misi Membangun Kepercayaan Berbasis STEM: Jujur dalam Data, Amanah dalam Karya',
   tagline: 'Integritas Dimulai dari Diri Sendiri. Amanah dalam Tindakan, Jujur dalam Setiap Perkataan.',
   subject: 'Pendidikan Agama Islam & Budi Pekerti (Terintegrasi STEM)',
-  grade: 'Kelas IX SMP / MTs (Kurikulum Merdeka)',
-  targetAge: '14–15 Tahun',
+  grade: 'Kelas VIII SMP / MTs (Kurikulum Merdeka)',
+  targetAge: '13–14 Tahun',
   duration: '2 × 40 Menit (Pembelajaran Interaktif Mandiri / Terbimbing)',
   noteSource:
-    'Disusun berdasarkan capaian pembelajaran PAI & Budi Pekerti Kelas IX SMP yang diintegrasikan dengan pendekatan STEM (Science, Technology, Engineering, Mathematics) beserta rujukan ayat Al-Qur’an dan hadis sahih terverifikasi (dokumen eksternal tidak dilampirkan).',
+    'Disusun berdasarkan capaian pembelajaran PAI & Budi Pekerti Kelas VIII SMP yang diintegrasikan dengan pendekatan STEM (Science, Technology, Engineering, Mathematics) beserta rujukan ayat Al-Qur’an dan hadis sahih terverifikasi (dokumen eksternal tidak dilampirkan).',
 };
 
 export const LEARNING_OBJECTIVES = [
@@ -40,7 +40,7 @@ export const SCENE_STORYBOARD: SceneStoryboard[] = [
     environment: 'school_gate',
     learningObjective: 'Membangun kesiapan emosional dan motivasi siswa memasuki petualangan karakter 3D.',
     environmentDesc: 'Gerbang SMP Harapan 3D dengan halaman paving, pepohonan rimbun, tiang bendera, dan bangku taman.',
-    characters: ['Raka (Siswa Kelas IX)'],
+    characters: ['Raka (Siswa Kelas VIII)'],
     interactiveObjects: ['Gerbang Sekolah 3D', 'Karakter Raka (animasi melambai)'],
     narration:
       'Selamat datang di SMP Harapan! Hari ini kamu akan menjalani misi spesial bersama Raka untuk menemukan makna kepercayaan diri dan kejujuran.',
@@ -55,7 +55,7 @@ export const SCENE_STORYBOARD: SceneStoryboard[] = [
     title: 'Papan Misi — Identitas & Tujuan Pembelajaran',
     shortLabel: 'Tujuan Misi',
     environment: 'school_gate',
-    learningObjective: 'Siswa memahami ruang lingkup materi PAI Kelas IX dan target kompetensi yang ingin dicapai.',
+    learningObjective: 'Siswa memahami ruang lingkup materi PAI Kelas VIII dan target kompetensi yang ingin dicapai.',
     environmentDesc: 'Sudut Papan Pengumuman Sekolah 3D di dekat taman dengan pencahayaan pagi hangat.',
     characters: ['Raka', 'Pak Arif (Guru PAI)'],
     interactiveObjects: ['Papan Misi 3D', 'Daftar 7 Tujuan Pembelajaran'],
@@ -80,7 +80,7 @@ export const SCENE_STORYBOARD: SceneStoryboard[] = [
       'Jam istirahat hampir berakhir dan halaman sekolah mulai sepi. Tiba-tiba kamu melihat sebuah dompet tergeletak di bangku taman.',
     studentInteraction: 'Mengeklik objek Dompet 3D di taman, lalu memilih respons awal terhadap situasi tersebut.',
     systemResponse: 'Menampilkan isi dompet (uang Rp100.000 & kartu pelajar) dan memberi umpan balik pemantik menuju Ruang Kelas 3D.',
-    transitionNote: 'Transisi ke lingkungan Ruang Kelas IX 3D.',
+    transitionNote: 'Transisi ke lingkungan Ruang Kelas VIII 3D.',
     cameraPreset: { position: [3.2, 2.0, 5.2], target: [2.2, 0.7, 0.6] },
   },
   {
@@ -90,7 +90,7 @@ export const SCENE_STORYBOARD: SceneStoryboard[] = [
     shortLabel: 'Integritas',
     environment: 'classroom',
     learningObjective: 'Siswa mampu menjelaskan pengertian integritas serta meluruskan miskonsepsi umum.',
-    environmentDesc: 'Ruang Kelas IX 3D lengkap dengan meja kayu, papan tulis hijau, lemari, dan 3 artefak konsep bercahaya.',
+    environmentDesc: 'Ruang Kelas VIII 3D lengkap dengan meja kayu, papan tulis hijau, lemari, dan 3 artefak konsep bercahaya.',
     characters: ['Raka', 'Pak Arif'],
     interactiveObjects: ['Timbangan Integritas 3D', 'Cermin Konsistensi 3D', 'Kompas Moral 3D'],
     narration:
@@ -246,7 +246,7 @@ export const HOTSPOTS_3D: Interactive3DHotspot[] = [
     title: 'Dompet di Bangku Taman',
     subtitle: 'Objek Apersepsi · Halaman Sekolah',
     summary:
-      'Di dalam dompet terdapat uang Rp100.000, kartu pelajar atas nama "Ahmad Fauzi — IX B", dan fotokopi kartu keluarga. Saat itu halaman sekolah sepi dan tidak ada CCTV mengarah ke bangku ini.',
+      'Di dalam dompet terdapat uang Rp100.000, kartu pelajar atas nama "Ahmad Fauzi — VIII B", dan fotokopi kartu keluarga. Saat itu halaman sekolah sepi dan tidak ada CCTV mengarah ke bangku ini.',
     detailPoints: [
       'Situasi nyata: Tidak ada teman atau guru yang melihatmu.',
       'Ujian integritas: Apakah sikap kita tetap sama ketika diawasi dan ketika sendirian?',
@@ -700,7 +700,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 'q8',
     aspect: 'Penerapan Nyata',
     question:
-      'Dalam komunikasi sehari-hari di grup chat sekolah dan media sosial, wujud perilaku jujur dan amanah yang tepat bagi siswa kelas IX adalah...',
+      'Dalam komunikasi sehari-hari di grup chat sekolah dan media sosial, wujud perilaku jujur dan amanah yang tepat bagi siswa kelas VIII adalah...',
     options: [
       'Langsung meneruskan informasi viral agar teman-teman cepat tahu meski belum jelas kebenarannya.',
       'Memeriksa kebenaran informasi sebelum membagikan serta tidak menyebarluaskan tangkapan layar percakapan pribadi orang lain.',

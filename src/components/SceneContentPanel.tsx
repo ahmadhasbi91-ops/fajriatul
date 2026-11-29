@@ -963,7 +963,18 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
                               : 'border-amber-600/70 bg-amber-950/50 text-amber-100'
                           }`}
                         >
-                          <div className="font-semibold">{chosenOpt.feedbackTitle}</div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold">{chosenOpt.feedbackTitle}</span>
+                            {dilemmaIndex < DILEMMA_SCENARIOS.length - 1 && (
+                              <button
+                                type="button"
+                                onClick={() => setDilemmaIndex((i) => i + 1)}
+                                className="rounded-md bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-slate-800"
+                              >
+                                Lanjut ke Kasus {dilemmaIndex + 2} →
+                              </button>
+                            )}
+                          </div>
                           <p className="mt-1">{chosenOpt.feedbackBody}</p>
                           <p className="mt-1 text-slate-300">
                             <strong>Alasan Moral:</strong> {chosenOpt.moralReason}
@@ -1194,6 +1205,25 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
                           );
                         })}
                       </div>
+                      <div className="flex items-center justify-between pt-1 text-xs">
+                        <button
+                          type="button"
+                          disabled={quizIndex === 0}
+                          onClick={() => setQuizIndex((i) => Math.max(0, i - 1))}
+                          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300 disabled:opacity-40 hover:border-slate-500"
+                        >
+                          ← Soal Sebelumnya
+                        </button>
+                        {quizIndex < QUIZ_QUESTIONS.length - 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setQuizIndex((i) => Math.min(QUIZ_QUESTIONS.length - 1, i + 1))}
+                            className="rounded-lg border border-teal-600/70 bg-teal-950/50 px-3 py-1 font-semibold text-teal-200 hover:bg-teal-900/60"
+                          >
+                            Soal Berikutnya →
+                          </button>
+                        )}
+                      </div>
                       {progress.quizSubmitted && (
                         <div className="rounded-xl border border-teal-700/60 bg-teal-950/50 p-3 text-xs text-slate-100">
                           <strong>Penjelasan:</strong> {q.explanation}
@@ -1256,6 +1286,13 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
                     <div className="mt-1 text-xs text-slate-300">
                       Evaluasi Kuis: {quizCorrectCount}/{QUIZ_QUESTIONS.length} Benar
                     </div>
+                    <div className="mt-1.5 text-[11px] font-semibold text-teal-300">
+                      {quizCorrectCount >= 7
+                        ? 'Predikat: Teladan Integritas — Pemahaman & kepekaan moral sangat baik.'
+                        : quizCorrectCount >= 5
+                          ? 'Predikat: Penjaga Amanah — Terus latih konsistensi dalam situasi nyata.'
+                          : 'Predikat: Pejuang Kejujuran — Ulas kembali dalil & studi kasus untuk penguatan.'}
+                    </div>
                   </div>
                   <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5 sm:col-span-2">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-300">
@@ -1283,9 +1320,27 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
                   </div>
                 </div>
 
+                {Object.values(progress.reflections).some((r) => r.trim().length > 0) && (
+                  <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-xs">
+                    <div className="font-semibold text-amber-200">Ringkasan Refleksi Dirimu:</div>
+                    <ul className="mt-1.5 space-y-1 text-slate-300">
+                      {REFLECTION_PROMPTS.map((rp) => {
+                        const ans = progress.reflections[rp.id]?.trim();
+                        if (!ans) return null;
+                        return (
+                          <li key={rp.id}>
+                            <span className="text-slate-400">{rp.question}</span>{' '}
+                            <span className="text-white">“{ans}”</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
                 <div className="rounded-xl border border-teal-700/60 bg-teal-950/40 p-3.5 text-xs">
                   <p className="font-semibold text-white">
-                    Ikrar Pribadi ({progress.studentName || 'Siswa Kelas IX'}):
+                    Ikrar Pribadi ({progress.studentName || 'Siswa Kelas VIII'}):
                   </p>
                   <p className="mt-1 text-slate-200">
                     “Saya berkomitmen membiasakan sikap jujur dalam ucapan dan tindakan, menjaga setiap amanah yang
