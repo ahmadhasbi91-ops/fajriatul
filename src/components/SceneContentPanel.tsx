@@ -21,19 +21,26 @@ import {
   QUIZ_QUESTIONS,
   REFLECTION_PROMPTS,
   SCENE_STORYBOARD,
+  STEM_MATH_LEDGER,
+  STEM_PILLARS,
+  STEM_SCIENCE_EXPERIMENT,
+  STEM_TECH_AUDIT,
   VALUE_PILLARS,
 } from '../data/curriculumData';
 import {
   BehaviorCategory,
   CharacterMood,
   CharacterPose,
+  EngineeringSimState,
   Interactive3DHotspot,
+  StemDimension,
   StudentProgress,
 } from '../types/mpi';
 
 interface SceneContentPanelProps {
   progress: StudentProgress;
   activeHotspot: Interactive3DHotspot | null;
+  engineeringSim: EngineeringSimState;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   onSetName: (name: string) => void;
@@ -41,6 +48,8 @@ interface SceneContentPanelProps {
   onCompleteScene: (sceneNum: number, bonusPoints?: number) => void;
   onSelectHotspot: (hotspotId: string) => void;
   onCloseHotspot: () => void;
+  onUpdateEngineeringSim: (patch: Partial<EngineeringSimState>) => void;
+  onCompleteStemLab: (dim: StemDimension, points: number) => void;
   onDilemmaChoose: (scenarioId: string, optionId: string, points: number, mood: CharacterMood, pose: CharacterPose) => void;
   onDragDropPlace: (itemId: string, category: BehaviorCategory) => void;
   onDragDropComplete: (bonusPoints: number) => void;
@@ -84,6 +93,7 @@ const CATEGORY_LABELS: Record<BehaviorCategory, { title: string; subtitle: strin
 export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
   progress,
   activeHotspot,
+  engineeringSim,
   isCollapsed,
   onToggleCollapse,
   onSetName,
@@ -91,6 +101,8 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
   onCompleteScene,
   onSelectHotspot,
   onCloseHotspot,
+  onUpdateEngineeringSim,
+  onCompleteStemLab,
   onDilemmaChoose,
   onDragDropPlace,
   onDragDropComplete,
@@ -112,7 +124,12 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
   const [amanahCheck, setAmanahCheck] = useState<number | null>(null);
   const [jujurCheck, setJujurCheck] = useState<number | null>(null);
   const [activePillarId, setActivePillarId] = useState<string>('jujur');
-  const [pillarMatchChoice, setPillarMatchChoice] = useState<Record<string, string>>({});
+  const [activeStemTab, setActiveStemTab] = useState<StemDimension>('E');
+  const [scienceChoice, setScienceChoice] = useState<string | null>(null);
+  const [techChoice, setTechChoice] = useState<string | null>(null);
+  const [mathInput, setMathInput] = useState<string>('');
+  const [mathChecked, setMathChecked] = useState<boolean>(false);
+  const [lieImpactStep, setLieImpactStep] = useState<number>(0);
   const [dilemmaIndex, setDilemmaIndex] = useState(0);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [dragDropChecked, setDragDropChecked] = useState(false);
@@ -126,7 +143,7 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
     if (sceneNum === 4) return inspectedInScene >= 3;
     if (sceneNum === 5) return inspectedInScene >= 2 && amanahCheck === 1;
     if (sceneNum === 6) return inspectedInScene >= 2 && jujurCheck === 0;
-    if (sceneNum === 7) return Object.keys(pillarMatchChoice).length >= 2;
+    if (sceneNum === 7) return progress.stemLabsDone.length >= 2;
     if (sceneNum === 8) return Object.keys(progress.dilemmaChoices).length >= DILEMMA_SCENARIOS.length;
     if (sceneNum === 9) return progress.dragDropCompleted;
     if (sceneNum === 10) return progress.quizSubmitted;
@@ -536,16 +553,17 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
               </div>
             )}
 
-            {/* SCENE 7: HUBUNGAN AMANAH, JUJUR, TANGGUNG JAWAB & INTEGRITAS */}
+            {/* SCENE 7: LABORATORIUM STEM-INTEGRITAS 3D & HUBUNGAN NILAI */}
             {sceneNum === 7 && (
               <div className="space-y-3">
+                {/* 4 Value Pillars Compact Strip */}
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {VALUE_PILLARS.map((pl) => (
                     <button
                       key={pl.id}
                       type="button"
                       onClick={() => setActivePillarId(pl.id)}
-                      className={`rounded-xl border p-2.5 text-left text-xs transition-colors ${
+                      className={`rounded-xl border p-2 text-left text-xs transition-colors ${
                         activePillarId === pl.id
                           ? 'border-amber-400 bg-slate-800 text-white'
                           : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600'
@@ -558,60 +576,313 @@ export const SceneContentPanel: React.FC<SceneContentPanelProps> = ({
                 </div>
 
                 {VALUE_PILLARS.filter((p) => p.id === activePillarId).map((pl) => (
-                  <div key={pl.id} className="rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-xs">
-                    <p className="font-semibold text-white">{pl.desc}</p>
-                    <p className="mt-1 text-teal-300">Contoh nyata: {pl.example}</p>
+                  <div key={pl.id} className="rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs">
+                    <span className="font-semibold text-white">{pl.desc}</span>{' '}
+                    <span className="text-teal-300">({pl.example})</span>
                   </div>
                 ))}
 
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
-                    <p className="font-medium text-slate-200">
-                      1. Tanpa sifat <strong>Jujur</strong>, apakah amanah dapat dipercaya?
-                    </p>
-                    <div className="mt-2 flex gap-2">
-                      {['Tidak, kebohongan merusak amanah', 'Bisa, asal tidak ketahuan'].map((lbl) => (
+                {/* STEM Lab Tabs */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {STEM_PILLARS.map((sp) => {
+                      const done = progress.stemLabsDone.includes(sp.code);
+                      return (
                         <button
-                          key={lbl}
+                          key={sp.code}
                           type="button"
-                          onClick={() => setPillarMatchChoice((prev) => ({ ...prev, q1: lbl }))}
-                          className={`flex-1 rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                            pillarMatchChoice.q1 === lbl
-                              ? lbl.startsWith('Tidak')
-                                ? 'border-emerald-500 bg-emerald-950/60 text-white'
-                                : 'border-rose-500 bg-rose-950/50 text-white'
-                              : 'border-slate-700 bg-slate-950 text-slate-300'
+                          onClick={() => setActiveStemTab(sp.code)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            activeStemTab === sp.code
+                              ? 'bg-teal-600 text-white'
+                              : done
+                                ? 'border border-emerald-600/60 bg-emerald-950/40 text-emerald-200'
+                                : 'border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
                           }`}
                         >
-                          {lbl}
+                          <span className="font-mono">{sp.code}</span>
+                          <span>· {sp.name.split(' — ')[0]}</span>
+                          {done && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />}
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
-                    <p className="font-medium text-slate-200">
-                      2. Apa buah dari gabungan Jujur + Amanah + Tanggung Jawab?
-                    </p>
-                    <div className="mt-2 flex gap-2">
-                      {['Pribadi Berintegritas', 'Sekadar nilai rapor'].map((lbl) => (
-                        <button
-                          key={lbl}
-                          type="button"
-                          onClick={() => setPillarMatchChoice((prev) => ({ ...prev, q2: lbl }))}
-                          className={`flex-1 rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                            pillarMatchChoice.q2 === lbl
-                              ? lbl.startsWith('Pribadi')
-                                ? 'border-emerald-500 bg-emerald-950/60 text-white'
-                                : 'border-rose-500 bg-rose-950/50 text-white'
-                              : 'border-slate-700 bg-slate-950 text-slate-300'
-                          }`}
-                        >
-                          {lbl}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <span className="font-mono text-xs text-amber-300 tabular-nums">
+                    Lab STEM Selesai: {progress.stemLabsDone.length}/4 (Min. 2)
+                  </span>
                 </div>
+
+                {/* STEM Tab E: 3D Structural Bridge Engineering Simulation */}
+                {activeStemTab === 'E' && (
+                  <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/90 p-3 sm:grid-cols-2">
+                    <div className="space-y-2 text-xs">
+                      <div className="font-semibold text-amber-300">
+                        Engineering Lab: Uji Ketahanan Jembatan Integritas 3D
+                      </div>
+                      <p className="text-slate-300">
+                        Atur mutu bahan & pengerjaan jembatan di arena 3D, lalu jalankan Uji Beban untuk melihat apakah
+                        struktur bertahan atau goyah!
+                      </p>
+                      <div>
+                        <div className="flex justify-between text-[11px]">
+                          <span>Kejujuran Spesifikasi Bahan</span>
+                          <span className="font-mono text-teal-300 tabular-nums">
+                            {engineeringSim.honestyQuality}%
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={20}
+                          max={100}
+                          value={engineeringSim.honestyQuality}
+                          onChange={(e) => onUpdateEngineeringSim({ honestyQuality: Number(e.target.value) })}
+                          className="w-full accent-teal-500"
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between text-[11px]">
+                          <span>Amanah Pengerjaan Standar</span>
+                          <span className="font-mono text-teal-300 tabular-nums">{engineeringSim.amanahBuild}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={20}
+                          max={100}
+                          value={engineeringSim.amanahBuild}
+                          onChange={(e) => onUpdateEngineeringSim({ amanahBuild: Number(e.target.value) })}
+                          className="w-full accent-teal-500"
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between text-[11px]">
+                          <span>Tanggung Jawab Inspeksi Mutu</span>
+                          <span className="font-mono text-teal-300 tabular-nums">
+                            {engineeringSim.auditAccuracy}%
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={20}
+                          max={100}
+                          value={engineeringSim.auditAccuracy}
+                          onChange={(e) => onUpdateEngineeringSim({ auditAccuracy: Number(e.target.value) })}
+                          className="w-full accent-teal-500"
+                        />
+                      </div>
+                    </div>
+
+                    {(() => {
+                      const avg = Math.round(
+                        (engineeringSim.honestyQuality +
+                          engineeringSim.amanahBuild +
+                          engineeringSim.auditAccuracy) /
+                          3,
+                      );
+                      const safetyFactor = (avg / 60).toFixed(2);
+                      const pass = avg >= 80;
+                      return (
+                        <div className="flex flex-col justify-between rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs">
+                          <div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-slate-400">Indeks Kekuatan Struktur</span>
+                              <span className="font-mono text-base font-bold text-white tabular-nums">{avg}%</span>
+                            </div>
+                            <div className="mt-1 flex items-center justify-between text-[11px]">
+                              <span className="text-slate-400">Faktor Keamanan (Safety Factor)</span>
+                              <span className="font-mono text-amber-300 tabular-nums">{safetyFactor}x</span>
+                            </div>
+                            <div
+                              className={`mt-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
+                                pass
+                                  ? 'border-emerald-500/60 bg-emerald-950/60 text-emerald-200'
+                                  : 'border-rose-500/60 bg-rose-950/60 text-rose-200'
+                              }`}
+                            >
+                              Status: {pass ? 'KOKOH & AMANAH (Layak Pakai)' : 'RAWAN RUNTUH (Butuh >= 80%)'}
+                            </div>
+                          </div>
+
+                          <div className="mt-3 flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextActive = !engineeringSim.loadTestActive;
+                                onUpdateEngineeringSim({ loadTestActive: nextActive });
+                                if (nextActive && pass) {
+                                  onCompleteStemLab('E', 20);
+                                }
+                              }}
+                              className="flex-1 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                            >
+                              {engineeringSim.loadTestActive ? 'Hentikan Uji Beban' : 'Uji Beban Struktur 3D'}
+                            </button>
+                            {pass && !progress.stemLabsDone.includes('E') && (
+                              <button
+                                type="button"
+                                onClick={() => onCompleteStemLab('E', 20)}
+                                className="rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-500"
+                              >
+                                Simpan Hasil
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+
+                {/* STEM Tab S: Science Data Integrity */}
+                {activeStemTab === 'S' && (
+                  <div className="space-y-2.5 rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-xs">
+                    <div className="font-semibold text-sky-300">Science Lab: Kejujuran Data Praktikum IPA</div>
+                    <p className="text-slate-200">{STEM_SCIENCE_EXPERIMENT.prompt}</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {STEM_SCIENCE_EXPERIMENT.options.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setScienceChoice(opt.id);
+                            if (opt.isCorrect) onCompleteStemLab('S', 15);
+                          }}
+                          className={`rounded-lg border p-2.5 text-left transition-colors ${
+                            scienceChoice === opt.id
+                              ? opt.isCorrect
+                                ? 'border-emerald-500 bg-emerald-950/60 text-white'
+                                : 'border-rose-500 bg-rose-950/50 text-white'
+                              : 'border-slate-700 bg-slate-950 text-slate-200 hover:border-teal-500'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    {scienceChoice && (
+                      <p className="text-[11px] text-amber-200">
+                        {STEM_SCIENCE_EXPERIMENT.options.find((o) => o.id === scienceChoice)?.feedback}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* STEM Tab T: Technology Tabayyun & Digital Safety */}
+                {activeStemTab === 'T' && (
+                  <div className="space-y-2.5 rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-xs">
+                    <div className="font-semibold text-teal-300">Technology Lab: Tabayyun & Keamanan Digital</div>
+                    <p className="text-slate-200">{STEM_TECH_AUDIT.prompt}</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {STEM_TECH_AUDIT.options.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setTechChoice(opt.id);
+                            if (opt.isCorrect) onCompleteStemLab('T', 15);
+                          }}
+                          className={`rounded-lg border p-2.5 text-left transition-colors ${
+                            techChoice === opt.id
+                              ? opt.isCorrect
+                                ? 'border-emerald-500 bg-emerald-950/60 text-white'
+                                : 'border-rose-500 bg-rose-950/50 text-white'
+                              : 'border-slate-700 bg-slate-950 text-slate-200 hover:border-teal-500'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    {techChoice && (
+                      <p className="text-[11px] text-amber-200">
+                        {STEM_TECH_AUDIT.options.find((o) => o.id === techChoice)?.feedback}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* STEM Tab M: Mathematics Cash Audit & Trust Recovery Curve */}
+                {activeStemTab === 'M' && (
+                  <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-xs sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <div className="font-semibold text-amber-300">Mathematics Lab: Audit Akuntabilitas Kas</div>
+                      <p className="text-slate-200">{STEM_MATH_LEDGER.prompt}</p>
+                      <div className="flex gap-2">
+                        <input
+                          type="number"
+                          value={mathInput}
+                          onChange={(e) => {
+                            setMathInput(e.target.value);
+                            setMathChecked(false);
+                          }}
+                          placeholder="Masukkan angka (contoh: 175000)"
+                          className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-xs text-white focus:border-teal-500 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMathChecked(true);
+                            if (Number(mathInput) === STEM_MATH_LEDGER.correctBalance) {
+                              onCompleteStemLab('M', 15);
+                            }
+                          }}
+                          className="rounded-lg bg-teal-600 px-3 py-1.5 font-semibold text-white hover:bg-teal-500"
+                        >
+                          Audit Saldo
+                        </button>
+                      </div>
+                      {mathChecked && (
+                        <p
+                          className={
+                            Number(mathInput) === STEM_MATH_LEDGER.correctBalance
+                              ? 'text-emerald-300'
+                              : 'text-rose-300'
+                          }
+                        >
+                          {Number(mathInput) === STEM_MATH_LEDGER.correctBalance
+                            ? 'Tepat! Rp150.000 + Rp85.000 - Rp60.000 = Rp175.000 (Selisih Rp0 — Amanah Terjaga).'
+                            : 'Hitung kembali: Saldo Awal + Pemasukan - Pengeluaran harus menghasilkan selisih nol.'}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl border border-slate-700 bg-slate-950 p-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-slate-200">Kurva Indeks Kepercayaan</span>
+                        <button
+                          type="button"
+                          onClick={() => setLieImpactStep((s) => (s === 0 ? 1 : 0))}
+                          className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] text-amber-300 hover:border-amber-400"
+                        >
+                          {lieImpactStep === 0 ? 'Simulasikan 1x Dusta' : 'Reset ke Konsisten'}
+                        </button>
+                      </div>
+                      <svg viewBox="0 0 240 80" className="mt-2 h-16 w-full">
+                        <line x1="15" y1="68" x2="230" y2="68" stroke="#334155" strokeWidth="1.5" />
+                        <line x1="15" y1="10" x2="15" y2="68" stroke="#334155" strokeWidth="1.5" />
+                        {lieImpactStep === 0 ? (
+                          <polyline
+                            fill="none"
+                            stroke="#10b981"
+                            strokeWidth="3"
+                            points="15,55 60,46 105,36 150,26 195,18 228,12"
+                          />
+                        ) : (
+                          <polyline
+                            fill="none"
+                            stroke="#f59e0b"
+                            strokeWidth="3"
+                            points="15,55 60,40 95,22 108,62 150,53 195,42 228,31"
+                          />
+                        )}
+                      </svg>
+                      <p className="text-[10px] text-slate-400">
+                        {lieImpactStep === 0
+                          ? 'Konsistensi jujur & amanah menaikkan indeks kepercayaan secara stabil.'
+                          : 'Satu kali berkhianat menjatuhkan kurva kepercayaan drastis dan butuh waktu lama memulihkannya.'}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CharacterMood, CharacterPose, EnvironmentId } from '../types/mpi';
+import { CharacterMood, CharacterPose, EngineeringSimState, EnvironmentId } from '../types/mpi';
 import { buildStylizedCharacter, StylizedCharacter } from '../three/characterBuilder';
 import { buildAllEnvironments } from '../three/environments';
 import { createProceduralTextures } from '../three/textures';
@@ -17,6 +17,7 @@ interface ThreeViewportProps {
   showClassmate: boolean;
   inspectedHotspots: string[];
   quizCorrectCount: number;
+  engineeringSim: EngineeringSimState;
   isCelebration: boolean;
   onSelectHotspot: (hotspotId: string) => void;
   resetCameraTrigger: number;
@@ -45,6 +46,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   showClassmate,
   inspectedHotspots,
   quizCorrectCount,
+  engineeringSim,
   isCelebration,
   onSelectHotspot,
   resetCameraTrigger,
@@ -63,6 +65,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
     showClassmate,
     inspectedHotspots,
     quizCorrectCount,
+    engineeringSim,
     isCelebration,
     onSelectHotspot,
   });
@@ -76,6 +79,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
     showClassmate,
     inspectedHotspots,
     quizCorrectCount,
+    engineeringSim,
     isCelebration,
     onSelectHotspot,
   };
@@ -405,7 +409,13 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
       if (pakArif.group.visible) pakArif.update(elapsed + 1.2, delta);
       if (dito.group.visible) dito.update(elapsed + 2.4, delta);
 
-      world.update(elapsed, props.environment, props.inspectedHotspots, props.quizCorrectCount);
+      world.update(
+        elapsed,
+        props.environment,
+        props.inspectedHotspots,
+        props.quizCorrectCount,
+        props.engineeringSim,
+      );
       world.celebrationParticles.visible = props.isCelebration;
 
       // Smooth damped camera transition

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Compass, Layers, MousePointerClick, X } from 'lucide-react';
-import { LEARNING_OBJECTIVES, MPI_IDENTITY, SCENE_STORYBOARD } from '../data/curriculumData';
+import { LEARNING_OBJECTIVES, MPI_IDENTITY, SCENE_STORYBOARD, STEM_PILLARS } from '../data/curriculumData';
 
 interface StoryboardModalProps {
   initialTab: 'storyboard' | 'guide' | 'map';
@@ -148,8 +148,25 @@ export const StoryboardModal: React.FC<StoryboardModalProps> = ({
                 </ol>
               </div>
 
+              <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+                <h3 className="font-display text-base font-bold text-sky-300">
+                  C. Integrasi Pendekatan STEM–PAI (Scene 7 Laboratorium STEM)
+                </h3>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {STEM_PILLARS.map((sp) => (
+                    <div key={sp.code} className="rounded-lg border border-slate-700 bg-slate-900/80 p-3 text-xs">
+                      <div className="font-display text-sm font-bold text-amber-300">
+                        {sp.code}. {sp.name}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-semibold text-teal-300">{sp.paiLink}</div>
+                      <p className="mt-1.5 text-slate-300">{sp.summary}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="space-y-3">
-                <h3 className="font-display text-base font-bold text-white">C. Storyboard Scene demi Scene (1–12)</h3>
+                <h3 className="font-display text-base font-bold text-white">D. Storyboard Scene demi Scene (1–12)</h3>
                 {SCENE_STORYBOARD.map((sc) => (
                   <div key={sc.id} className="rounded-xl border border-slate-700 bg-slate-800/40 p-4 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">

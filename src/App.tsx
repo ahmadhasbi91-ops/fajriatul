@@ -8,7 +8,9 @@ import {
   BehaviorCategory,
   CharacterMood,
   CharacterPose,
+  EngineeringSimState,
   Interactive3DHotspot,
+  StemDimension,
   StudentProgress,
 } from './types/mpi';
 import { soundEngine } from './utils/audio';
@@ -21,6 +23,7 @@ const createInitialProgress = (): StudentProgress => ({
   completedScenes: [],
   score: 0,
   inspectedHotspots: [],
+  stemLabsDone: [],
   dilemmaChoices: {},
   dragDropPlacements: {},
   dragDropCompleted: false,
@@ -55,6 +58,12 @@ export default function App() {
 
   const [heroMood, setHeroMood] = useState<CharacterMood>('happy');
   const [heroPose, setHeroPose] = useState<CharacterPose>('idle');
+  const [engineeringSim, setEngineeringSim] = useState<EngineeringSimState>({
+    honestyQuality: 85,
+    amanahBuild: 85,
+    auditAccuracy: 85,
+    loadTestActive: false,
+  });
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 420);
@@ -311,6 +320,44 @@ export default function App() {
     soundEngine.speak(text);
   }, []);
 
+  const handleUpdateEngineeringSim = useCallback(
+    (patch: Partial<EngineeringSimState>) => {
+      setEngineeringSim((prev) => {
+        const next = { ...prev, ...patch };
+        if (patch.loadTestActive !== undefined) {
+          const avg = (next.honestyQuality + next.amanahBuild + next.auditAccuracy) / 3;
+          if (patch.loadTestActive) {
+            if (avg >= 80) {
+              soundEngine.playSuccess();
+              triggerReaction('proud', 'celebrate', 2200);
+            } else {
+              soundEngine.playReflective();
+              triggerReaction('thinking', 'think', 2200);
+            }
+          }
+        }
+        return next;
+      });
+    },
+    [triggerReaction],
+  );
+
+  const handleCompleteStemLab = useCallback(
+    (dim: StemDimension, points: number) => {
+      soundEngine.playSuccess();
+      triggerReaction('proud', 'celebrate', 1800);
+      setProgress((prev) => {
+        const already = prev.stemLabsDone.includes(dim);
+        return {
+          ...prev,
+          stemLabsDone: already ? prev.stemLabsDone : [...prev.stemLabsDone, dim],
+          score: already ? prev.score : prev.score + points,
+        };
+      });
+    },
+    [triggerReaction],
+  );
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
       {/* 3D Virtual World Canvas */}
@@ -323,6 +370,7 @@ export default function App() {
         showClassmate={currentSceneMeta.characters.some((c) => c.includes('Dito'))}
         inspectedHotspots={progress.inspectedHotspots}
         quizCorrectCount={quizCorrectCount}
+        engineeringSim={engineeringSim}
         isCelebration={progress.currentScene === 12 || progress.commitmentSigned}
         onSelectHotspot={handleSelectHotspot}
         resetCameraTrigger={resetCameraTrigger}
@@ -347,6 +395,7 @@ export default function App() {
       <SceneContentPanel
         progress={progress}
         activeHotspot={activeHotspot}
+        engineeringSim={engineeringSim}
         isCollapsed={isPanelCollapsed}
         onToggleCollapse={() => setIsPanelCollapsed((prev) => !prev)}
         onSetName={(studentName) => setProgress((prev) => ({ ...prev, studentName }))}
@@ -354,6 +403,8 @@ export default function App() {
         onCompleteScene={handleCompleteScene}
         onSelectHotspot={handleSelectHotspot}
         onCloseHotspot={() => setActiveHotspot(null)}
+        onUpdateEngineeringSim={handleUpdateEngineeringSim}
+        onCompleteStemLab={handleCompleteStemLab}
         onDilemmaChoose={handleDilemmaChoose}
         onDragDropPlace={handleDragDropPlace}
         onDragDropComplete={handleDragDropComplete}

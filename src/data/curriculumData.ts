@@ -6,18 +6,19 @@ import {
   QuizQuestion,
   ReflectionPrompt,
   SceneStoryboard,
+  StemPillarInfo,
 } from '../types/mpi';
 
 export const MPI_IDENTITY = {
   title: 'Menjadi Pribadi Berintegritas dengan Sifat Amanah dan Jujur',
-  subtitle: 'Misi Membangun Kepercayaan: Jadilah Pribadi yang Amanah dan Jujur',
+  subtitle: 'Misi Membangun Kepercayaan Berbasis STEM: Jujur dalam Data, Amanah dalam Karya',
   tagline: 'Integritas Dimulai dari Diri Sendiri. Amanah dalam Tindakan, Jujur dalam Setiap Perkataan.',
-  subject: 'Pendidikan Agama Islam dan Budi Pekerti',
+  subject: 'Pendidikan Agama Islam & Budi Pekerti (Terintegrasi STEM)',
   grade: 'Kelas IX SMP / MTs (Kurikulum Merdeka)',
   targetAge: '14–15 Tahun',
   duration: '2 × 40 Menit (Pembelajaran Interaktif Mandiri / Terbimbing)',
   noteSource:
-    'Disusun berdasarkan capaian pembelajaran PAI & Budi Pekerti Kelas IX SMP dengan rujukan ayat Al-Qur’an dan hadis sahih yang terverifikasi (dokumen eksternal tidak dilampirkan).',
+    'Disusun berdasarkan capaian pembelajaran PAI & Budi Pekerti Kelas IX SMP yang diintegrasikan dengan pendekatan STEM (Science, Technology, Engineering, Mathematics) beserta rujukan ayat Al-Qur’an dan hadis sahih terverifikasi (dokumen eksternal tidak dilampirkan).',
 };
 
 export const LEARNING_OBJECTIVES = [
@@ -26,8 +27,8 @@ export const LEARNING_OBJECTIVES = [
   'Menjelaskan dasar ajaran Islam tentang perilaku amanah dan jujur berdasarkan Al-Qur’an dan hadis sahih.',
   'Membedakan contoh perilaku amanah dan jujur dengan perilaku yang bertentangan di rumah, sekolah, dan masyarakat.',
   'Menganalisis dilema kehidupan remaja dan menentukan tindakan yang mencerminkan amanah serta kejujuran.',
-  'Menunjukkan pemahaman melalui eksplorasi 3D, simulasi keputusan, klasifikasi perilaku, kuis, dan refleksi.',
-  'Menumbuhkan kesadaran diri untuk membiasakan amanah dan jujur sebagai karakter muslim berintegritas.',
+  'Menunjukkan pemahaman melalui eksplorasi 3D, laboratorium STEM-Integritas (Sains, Teknologi, Rekayasa, Matematika), simulasi, kuis, dan refleksi.',
+  'Menumbuhkan kesadaran diri untuk membiasakan amanah dan jujur sebagai karakter muslim berintegritas di dunia nyata dan digital.',
 ];
 
 export const SCENE_STORYBOARD: SceneStoryboard[] = [
@@ -768,3 +769,90 @@ export const BADGES: BadgeDef[] = [
     criteria: 'Tuntaskan Scene 10–12',
   },
 ];
+
+export const STEM_PILLARS: StemPillarInfo[] = [
+  {
+    code: 'S',
+    name: 'Science — Kejujuran Data Ilmiah',
+    paiLink: 'Sifat Shiddiq (Jujur) dalam Observasi & Fakta',
+    summary:
+      'Ilmu pengetahuan hanya dapat dipercaya apabila peneliti mencatat hasil pengamatan apa adanya tanpa merekayasa angka eksperimen.',
+    realCase: 'Melaporkan hasil uji pH air atau titik didih praktikum IPA sesuai pengukuran asli.',
+  },
+  {
+    code: 'T',
+    name: 'Technology — Tabayyun & Amanah Digital',
+    paiLink: 'Jujur Bermedia Sosial & Menjaga Amanah Privasi',
+    summary:
+      'Di era digital, muslim berintegritas memeriksa keaslian sumber informasi sebelum menyebarkannya dan menjaga amanah data pribadi orang lain.',
+    realCase: 'Memverifikasi tautan berita dan tidak menyebarkan tangkapan layar percakapan pribadi teman.',
+  },
+  {
+    code: 'E',
+    name: 'Engineering — Ketahanan Struktur Kepercayaan',
+    paiLink: 'Integritas & Amanah dalam Mutu Karya',
+    summary:
+      'Dalam rekayasa sipil, istilah "structural integrity" berarti bangunan kokoh karena bahan jujur dan pengerjaan amanah sesuai standar.',
+    realCase: 'Menguji beban Jembatan 3D saat kejujuran bahan dan amanah pengerjaan dinaikkan atau dikurangi.',
+  },
+  {
+    code: 'M',
+    name: 'Mathematics — Akuntabilitas Audit & Indeks Kepercayaan',
+    paiLink: 'Amanah Pengelolaan Kas & Konsistensi Nilai',
+    summary:
+      'Matematika memastikan perhitungan hak orang lain tepat tanpa selisih (zero discrepancy) serta memodelkan bagaimana satu dusta menurunkan kepercayaan.',
+    realCase: 'Menghitung saldo Kantin Kejujuran secara akurat dan mengamati kurva pemulihan kepercayaan.',
+  },
+];
+
+export const STEM_SCIENCE_EXPERIMENT = {
+  prompt:
+    'Dalam praktikum IPA pengukuran massa jenis larutan, hasil pengukuran berulang kelompokmu menunjukkan rata-rata 1,04 g/cm³, namun nilai teori buku adalah 1,00 g/cm³. Apa tindakan ilmuwan muslim yang berintegritas?',
+  options: [
+    {
+      id: 'manipulasi',
+      label: 'Mengubah angka tabel menjadi 1,00 g/cm³ agar mendapat nilai praktikum sempurna.',
+      isCorrect: false,
+      feedback:
+        'Memanipulasi data eksperimen merusak validitas sains dan bertentangan dengan sifat jujur (ash-shidqu).',
+    },
+    {
+      id: 'jujur_analisis',
+      label: 'Mencatat 1,04 g/cm³ apa adanya lalu menjelaskan kemungkinan faktor kalibrasi alat di laporan.',
+      isCorrect: true,
+      feedback:
+        'Tepat! Kejujuran ilmiah justru membantu menemukan galat alat dan menghasilkan kesimpulan yang dapat dipertanggungjawabkan.',
+    },
+  ],
+};
+
+export const STEM_TECH_AUDIT = {
+  prompt:
+    'Sebuah pesan berantai masuk ke grup OSIS: “Besok sekolah diliburkan mendadak karena pemeliharaan server, klik tautan bit.ly/libur-smp untuk isi absen!” Bagaimana langkah verifikasi teknologi berintegritas?',
+  options: [
+    {
+      id: 'sebar',
+      label: 'Langsung meneruskan ke grup kelas agar teman-teman tidak terlanjur datang.',
+      isCorrect: false,
+      feedback:
+        'Menyebarkan informasi yang belum diverifikasi berisiko menyebarkan hoaks dan tautan phishing yang merugikan banyak orang.',
+    },
+    {
+      id: 'tabayyun',
+      label: 'Cek domain resmi sekolah & konfirmasi langsung ke wali kelas sebelum membagikan apa pun.',
+      isCorrect: true,
+      feedback:
+        'Hebat! Prinsip tabayyun + keamanan siber melindungi komunitas sekolah dari hoaks dan pencurian data.',
+    },
+  ],
+};
+
+export const STEM_MATH_LEDGER = {
+  initialCash: 150000,
+  incomeSales: 85000,
+  expenseRestock: 60000,
+  correctBalance: 175000,
+  prompt:
+    'Audit Kas Kantin Kejujuran: Saldo awal Rp150.000, pemasukan penjualan jujur hari ini Rp85.000, dan belanja isi ulang stok Rp60.000. Berapakah saldo akhir yang wajib tercatat secara amanah?',
+};
+

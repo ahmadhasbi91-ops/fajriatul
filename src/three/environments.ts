@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { EnvironmentId } from '../types/mpi';
+import { EngineeringSimState, EnvironmentId } from '../types/mpi';
 import { ProceduralTextures } from './textures';
 
 export interface InteractivePropHandle {
@@ -15,7 +15,13 @@ export interface WorldEnvironments {
   interactiveProps: InteractivePropHandle[];
   pillarCrystals: THREE.Mesh[];
   celebrationParticles: THREE.Points;
-  update: (elapsed: number, activeEnv: EnvironmentId, inspectedIds: string[], quizCorrectCount: number) => void;
+  update: (
+    elapsed: number,
+    activeEnv: EnvironmentId,
+    inspectedIds: string[],
+    quizCorrectCount: number,
+    engineeringSim: EngineeringSimState,
+  ) => void;
 }
 
 function createTree(tex: ProceduralTextures): THREE.Group {
@@ -596,6 +602,59 @@ export function buildAllEnvironments(tex: ProceduralTextures): WorldEnvironments
     pillarCrystals.push(crystal);
   });
 
+  // STEM Engineering 3D Bridge / Truss Integrity Model (Center-back of Challenge Arena)
+  const bridgeGroup = new THREE.Group();
+  bridgeGroup.position.set(0, 0.05, -0.8);
+  const abutmentMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.4 });
+  [-1.95, 1.95].forEach((ax) => {
+    const abutment = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.85, 1.1), abutmentMat);
+    abutment.position.set(ax, 0.425, 0);
+    abutment.castShadow = true;
+    abutment.receiveShadow = true;
+    bridgeGroup.add(abutment);
+  });
+
+  const bridgeDeckMat = new THREE.MeshStandardMaterial({
+    color: 0x10b981,
+    emissive: 0x059669,
+    emissiveIntensity: 0.25,
+    roughness: 0.35,
+    metalness: 0.55,
+  });
+  const bridgeDeckGroup = new THREE.Group();
+  bridgeDeckGroup.position.set(0, 0.88, 0);
+  const deckBeam = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.14, 0.95), bridgeDeckMat);
+  deckBeam.castShadow = true;
+  bridgeDeckGroup.add(deckBeam);
+
+  // Truss Side Rails
+  [-0.42, 0.42].forEach((rz) => {
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 0.06), goldMat);
+    topRail.position.set(0, 0.52, rz);
+    bridgeDeckGroup.add(topRail);
+    [-1.2, -0.4, 0.4, 1.2].forEach((sx) => {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.52, 8), goldMat);
+      strut.position.set(sx, 0.26, rz);
+      bridgeDeckGroup.add(strut);
+    });
+  });
+
+  // Load weight block resting on bridge center
+  const loadBlockMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.4,
+    roughness: 0.25,
+    metalness: 0.75,
+  });
+  const loadBlock = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.48, 0.55), loadBlockMat);
+  loadBlock.position.set(0, 0.32, 0);
+  loadBlock.castShadow = true;
+  bridgeDeckGroup.add(loadBlock);
+
+  bridgeGroup.add(bridgeDeckGroup);
+  challengeArena.add(bridgeGroup);
+
   // =========================================================================
   // 6. REFLECTION GARDEN & COMMITMENT MONUMENT (Scenes 11, 12)
   // =========================================================================
@@ -682,7 +741,13 @@ export function buildAllEnvironments(tex: ProceduralTextures): WorldEnvironments
     reflection_garden: reflectionGarden,
   };
 
-  const update = (elapsed: number, activeEnv: EnvironmentId, inspectedIds: string[], quizCorrectCount: number) => {
+  const update = (
+    elapsed: number,
+    activeEnv: EnvironmentId,
+    inspectedIds: string[],
+    quizCorrectCount: number,
+    engineeringSim: EngineeringSimState,
+  ) => {
     (Object.keys(groups) as EnvironmentId[]).forEach((k) => {
       groups[k].visible = k === activeEnv;
     });
@@ -708,6 +773,38 @@ export function buildAllEnvironments(tex: ProceduralTextures): WorldEnvironments
       const lit = quizCorrectCount >= (idx + 1) * 2;
       mat.emissiveIntensity = lit ? 1.1 : 0.25;
     });
+
+    // Engineering STEM Bridge Stress Animation
+    const integrityAvg =
+      (engineeringSim.honestyQuality + engineeringSim.amanahBuild + engineeringSim.auditAccuracy) / 3;
+    const isStrong = integrityAvg >= 80;
+    const isMedium = integrityAvg >= 50 && integrityAvg < 80;
+
+    if (isStrong) {
+      bridgeDeckMat.color.setHex(0x10b981);
+      bridgeDeckMat.emissive.setHex(0x059669);
+      bridgeDeckMat.emissiveIntensity = engineeringSim.loadTestActive ? 0.65 : 0.25;
+    } else if (isMedium) {
+      bridgeDeckMat.color.setHex(0xf59e0b);
+      bridgeDeckMat.emissive.setHex(0xd97706);
+      bridgeDeckMat.emissiveIntensity = 0.45;
+    } else {
+      bridgeDeckMat.color.setHex(0xef4444);
+      bridgeDeckMat.emissive.setHex(0xb91c1c);
+      bridgeDeckMat.emissiveIntensity = 0.6;
+    }
+
+    if (engineeringSim.loadTestActive) {
+      const sag = isStrong ? 0.01 : ((100 - integrityAvg) / 100) * 0.24;
+      const jitter = isStrong ? 0 : Math.sin(elapsed * 28) * ((100 - integrityAvg) / 100) * 0.06;
+      bridgeDeckGroup.position.y = 0.88 - sag;
+      bridgeDeckGroup.rotation.z = jitter;
+      loadBlock.position.y = 0.34 + Math.abs(Math.sin(elapsed * 3)) * (isStrong ? 0.02 : 0.05);
+    } else {
+      bridgeDeckGroup.position.y = 0.88;
+      bridgeDeckGroup.rotation.z = 0;
+      loadBlock.position.y = 0.32;
+    }
 
     // Monument Star & Celebration particles
     monStar.rotation.y = elapsed * 0.8;

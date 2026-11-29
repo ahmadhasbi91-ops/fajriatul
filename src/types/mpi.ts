@@ -98,12 +98,30 @@ export interface BadgeDef {
   criteria: string;
 }
 
+export type StemDimension = 'S' | 'T' | 'E' | 'M';
+
+export interface StemPillarInfo {
+  code: StemDimension;
+  name: string;
+  paiLink: string;
+  summary: string;
+  realCase: string;
+}
+
+export interface EngineeringSimState {
+  honestyQuality: number; // 0-100 (Kejujuran spesifikasi bahan)
+  amanahBuild: number; // 0-100 (Amanah pengerjaan sesuai standar)
+  auditAccuracy: number; // 0-100 (Tanggung jawab inspeksi)
+  loadTestActive: boolean;
+}
+
 export interface StudentProgress {
   studentName: string;
   currentScene: number;
   completedScenes: number[];
   score: number;
   inspectedHotspots: string[];
+  stemLabsDone: StemDimension[];
   dilemmaChoices: Record<string, string>;
   dragDropPlacements: Record<string, BehaviorCategory>;
   dragDropCompleted: boolean;
